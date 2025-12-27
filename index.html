@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Biologi - Animalia</title>
+
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #ffffff; }
+    .container { max-width: 700px; margin: auto; }
+    .question { font-size: 20px; margin-bottom: 12px; }
+    label { display: block; margin-bottom: 10px; font-size: 18px; cursor:pointer;}
+    button { width: 100%; padding: 10px; font-size: 18px; background: #1e88e5; color: white; border: none; border-radius: 8px; margin-top: 16px; cursor: pointer; }
+    #timer { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #d32f2f; }
+</style>
+</head>
+
+<body>
+
+<!-- Halaman Awal -->
+<div class="container" id="startPage">
+    <h2>Selamat Datang di Kuis Biologi: Animalia (Hewan)</h2>
+    <p>Apakah kamu siap mengikuti tes ini? Setiap pertanyaan memiliki waktu 15 detik.</p>
+    <button id="startBtn">Mulai Tes</button>
+</div>
+
+<!-- Halaman Kuis -->
+<div class="container" id="quizPage" style="display:none;">
+    <div id="timer">Waktu tersisa: 15 detik</div>
+    <div id="quiz"></div>
+    <button id="nextBtn">Selanjutnya</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    const startBtn = document.getElementById("startBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    startBtn.addEventListener("click", function(){
+        if (checkCooldown()) startQuiz();
+    });
+
+    nextBtn.addEventListener("click", nextQuestion);
+
+    //DAFTAR SOAL
+
+    const questions = [
+        {question: "Ciri utama hewan adalah?", choices: ["Bersel tunggal", "Multiseluler dan heterotrof", "Dapat membuat makanan sendiri", "Tidak memiliki sel"], answer: 1},
+        {question: "Simetri tubuh hewan seperti manusia adalah?", choices: ["Radial", "Asimetris", "Bilateral", "Siklik"], answer: 2},
+        {question: "Hewan yang tidak memiliki tulang belakang disebut?", choices: ["Vertebrata", "Invertebrata", "Mamalia", "Reptil"], answer: 1},
+        {question: "Contoh hewan invertebrata adalah?", choices: ["Kucing", "Ikan", "Cacing tanah", "Burung"], answer: 2},
+        {question: "Hewan bersel banyak yang memiliki rongga tubuh disebut?", choices: ["Acoelomata", "Pseudocoelomata", "Coelomata", "Protostomia"], answer: 2},
+        {question: "Cacing pipih disebut juga?", choices: ["Platyhelminthes", "Nematoda", "Annelida", "Arthropoda"], answer: 0},
+        {question: "Cacing gelang termasuk filum?", choices: ["Platyhelminthes", "Nematoda", "Annelida", "Mollusca"], answer: 1},
+        {question: "Cacing tanah termasuk filum?", choices: ["Platyhelminthes", "Nematoda", "Annelida", "Arthropoda"], answer: 2},
+        {question: "Hewan dengan kaki bersendi disebut?", choices: ["Mollusca", "Annelida", "Arthropoda", "Chordata"], answer: 2},
+        {question: "Kelompok hewan yang memiliki exoskeleton dan tubuh beruas adalah?", choices: ["Chordata", "Mollusca", "Arthropoda", "Cnidaria"], answer: 2},
+        {question: "Contoh hewan moluska adalah?", choices: ["Cumi-cumi", "Kecoa", "Ayam", "Kuda laut"], answer: 0},
+        {question: "Hewan yang mengalami metamorfosis sempurna contohnya?", choices: ["Kupu-kupu", "Belalang", "Kecoa", "Kalajengking"], answer: 0},
+        {question: "Hewan yang termasuk vertebrata adalah?", choices: ["Cacing tanah", "Ikan", "Ulat", "Udang"], answer: 1},
+        {question: "Hewan berdarah panas disebut?", choices: ["Hewan poikiloterm", "Hewan homoioterm", "Ektoterm", "Endoterm"], answer: 3},
+        {question: "Hewan berdarah dingin disebut?", choices: ["Ektoterm", "Endoterm", "Mamalia", "Burung"], answer: 0},
+        {question: "Contoh hewan mamalia adalah?", choices: ["Sapi", "Ayam", "Ikan", "Katak"], answer: 0},
+        {question: "Contoh hewan aves adalah?", choices: ["Ayam", "Sapi", "Ular", "Kuda"], answer: 0},
+        {question: "Hewan amfibi contohnya?", choices: ["Katak", "Ular", "Ayam", "Ikan"], answer: 0},
+        {question: "Hewan reptil contohnya?", choices: ["Ular", "Katak", "Burung", "Kucing"], answer: 0},
+        {question: "Hewan yang hidup di air dan bernapas dengan insang disebut?", choices: ["Ikan", "Katak", "Burung", "Kucing"], answer: 0},
+        {question: "Hewan omnivora adalah hewan yang?", choices: ["Hanya makan tumbuhan", "Hanya makan daging", "Makan tumbuhan dan daging", "Makan plankton"], answer: 2},
+        {question: "Hewan herbivora contohnya?", choices: ["Kucing", "Sapi", "Anjing", "Serigala"], answer: 1},
+        {question: "Hewan karnivora contohnya?", choices: ["Ayam", "Sapi", "Harimau", "Kelinci"], answer: 2},
+        {question: "Hewan yang dapat terbang termasuk?", choices: ["Mamalia", "Aves", "Reptil", "Amfibi"], answer: 1},
+        {question: "Hewan yang memiliki kantung rahim adalah?", choices: ["Mamalia vivipar", "Mamalia ovipar", "Mamalia marsupial", "Reptil"], answer: 2},
+        {question: "Contoh hewan marsupial adalah?", choices: ["Kanguru", "Sapi", "Kucing", "Ular"], answer: 0},
+        {question: "Hewan yang mengalami metamorfosis tidak sempurna contohnya?", choices: ["Belalang", "Kupu-kupu", "Katak", "Kecoa"], answer: 0},
+        {question: "Hewan yang termasuk filum echinodermata contohnya?", choices: ["Bintang laut", "Cumi-cumi", "Ubur-ubur", "Lobster"], answer: 0},
+        {question: "Cnidaria contohnya?", choices: ["Ubur-ubur", "Katak", "Cacing", "Ikan"], answer: 0},
+        {question: "Hewan dengan tubuh bersegmen dan memiliki kutikula disebut?", choices: ["Arthropoda", "Annelida", "Mollusca", "Chordata"], answer: 1},
+        {question: "Hewan vertebrata memiliki ciri utama?", choices: ["Memiliki tulang belakang", "Tidak memiliki tulang", "Bersel tunggal", "Tidak memiliki jaringan"], answer: 0},
+        {question: "Ikan bertulang sejati disebut?", choices: ["Agnatha", "Chondrichthyes", "Osteichthyes", "Amphibia"], answer: 2},
+        {question: "Contoh ikan bertulang rawan adalah?", choices: ["Hiu", "Lele", "Salmon", "Koi"], answer: 0},
+        {question: "Contoh hewan invertebrata laut adalah?", choices: ["Ubur-ubur", "Kucing", "Ayam", "Katak"], answer: 0},
+        {question: "Hewan pemakan plankton disebut?", choices: ["Planktivora", "Karnivora", "Herbivora", "Omnivora"], answer: 0},
+        {question: "Hewan nocturnal artinya?", choices: ["Hewan pemakan tumbuhan", "Hewan pemakan daging", "Hewan aktif malam hari", "Hewan aktif siang hari"], answer: 2},
+        {question: "Hewan dengan sistem peredaran darah tertutup adalah?", choices: ["Cacing tanah", "Ular", "Katak", "Ikan"], answer: 0},
+        {question: "Hewan yang mengalami partenogenesis contohnya?", choices: ["Belalang", "Ulat", "Lebah", "Kucing"], answer: 2},
+        {question: "Contoh hewan yang hidup di darat dan air?", choices: ["Katak", "Kucing", "Ayam", "Sapi"], answer: 0},
+        {question: "Hewan dengan ekskresi menggunakan nefridia adalah?", choices: ["Cacing tanah", "Katak", "Ayam", "Sapi"], answer: 0},
+        {question: "Hewan dengan ekskresi menggunakan ginjal adalah?", choices: ["Cacing tanah", "Katak", "Ayam", "Ubur-ubur"], answer: 2},
+        {question: "Hewan yang berkembang biak dengan bertelur adalah?", choices: ["Ikan", "Katak", "Burung", "Semua benar"], answer: 3},
+        {question: "Contoh hewan yang bersifat parasit adalah?", choices: ["Cacing pita", "Sapi", "Kucing", "Burung"], answer: 0},
+        {question: "Hewan invertebrata dengan rangka dalam adalah?", choices: ["Hiu", "Cumi-cumi", "Bintang laut", "Kucing"], answer: 2},
+        {question: "Contoh hewan omnivora?", choices: ["Ayam", "Harimau", "Kelinci", "Katak"], answer: 0},
+        {question: "Contoh metamorfosis katak?", choices: ["Telur → Berudu → Katak", "Telur → Larva → Kupu-kupu", "Telur → Larva → Belalang", "Telur → Anak → Sapi"], answer: 0}
+    ];
+
+    let index = 0;
+    let score = 0;
+    let timeLeft = 15;
+    let timer;
+    let quizStarted = false;
+
+    //CEK COOLDOWN
+
+    function checkCooldown() {
+        let cooldown = localStorage.getItem("quizCooldown");
+
+        if (cooldown) {
+            let now = Date.now();
+            if (now < cooldown) {
+                let sisa = Math.ceil((cooldown - now) / 1000 / 60);
+                alert(`Anda baru bisa mengikuti tes lagi dalam ${sisa} menit.`);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // DETEKSI TAB SWITCH
+
+    document.addEventListener("visibilitychange", function(){
+        if (quizStarted && document.hidden){
+            forceFinishExam();
+        }
+    });
+
+    window.addEventListener("blur", function(){
+        if (quizStarted){
+            forceFinishExam();
+        }
+    });
+
+    // START QUIZ
+
+    function shuffleArray(array){
+        for (let i = array.length - 1; i > 0; i--){
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function startQuiz(){
+        shuffleArray(questions);
+        document.getElementById("startPage").style.display = "none";
+        document.getElementById("quizPage").style.display = "block";
+        quizStarted = true;
+        index = 0;
+        score = 0;
+        loadQuiz();
+    }
+
+    // LOAD SOAL
+
+    function loadQuiz(){
+        clearInterval(timer);
+        timeLeft = 15;
+
+        document.getElementById("timer").innerText = `Waktu tersisa: ${timeLeft} detik`;
+
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById("timer").innerText = `Waktu tersisa: ${timeLeft} detik`;
+
+            if(timeLeft <= 0){
+                clearInterval(timer);
+                index++;
+                if(index < questions.length){
+                    loadQuiz();
+                } else {
+                    showResult();
+                }
+            }
+        }, 1000);
+
+        let q = questions[index];
+        document.getElementById("quiz").innerHTML = `
+            <div class="question">${q.question}</div>
+            ${q.choices.map((c,i)=>`
+                <label><input type="radio" name="choice" value="${i}"> ${c}</label>
+            `).join("")}
+        `;
+    }
+
+    // NEXT QUESTION 
+
+    function nextQuestion(){
+        let choice = document.querySelector("input[name='choice']:checked");
+        if(choice && parseInt(choice.value) === questions[index].answer){
+            score++;
+        }
+        index++;
+        if(index < questions.length){
+            loadQuiz();
+        } else {
+            showResult();
+        }
+    }
+
+
+    // HASIL NORMAL
+
+    function showResult(){
+        clearInterval(timer);
+        quizStarted = false;
+
+        // Set cooldown 3 jam
+        let nextTime = Date.now() + (3 * 60 * 60 * 1000);
+        localStorage.setItem("quizCooldown", nextTime);
+
+        document.getElementById("quiz").innerHTML = `
+            <h3>Kuis selesai!</h3>
+            <p>Skor kamu: <strong>${score} / ${questions.length}</strong></p>
+        `;
+        document.getElementById("nextBtn").style.display = "none";
+        document.getElementById("timer").style.display = "none";
+    }
+
+    // FORCE STOP
+
+    function forceFinishExam(){
+        clearInterval(timer);
+        quizStarted = false;
+
+        // Set cooldown 3 jam
+        let nextTime = Date.now() + (3 * 60 * 60 * 1000);
+        localStorage.setItem("quizCooldown", nextTime);
+
+        let totalDikerjakan = index;
+
+        document.getElementById("quiz").innerHTML = `
+            <h3>Kuis Dihentikan!</h3>
+            <p>Kamu berpindah tab atau keluar layar saat ujian berlangsung.</p>
+            <p>Ujian dihentikan otomatis.</p>
+            <p><strong>Skor sementara:</strong> ${score}</p>
+            <p><strong>Jumlah soal dikerjakan:</strong> ${totalDikerjakan} dari ${questions.length}</p>
+        `;
+
+        document.getElementById("nextBtn").style.display = "none";
+        document.getElementById("timer").style.display = "none";
+    }
+
+});
+</script>
+
+</body>
+</html>
